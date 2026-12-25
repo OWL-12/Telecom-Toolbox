@@ -5,6 +5,7 @@ use std::sync::Arc;
 use storage_sqlite::Store;
 use tauri::{Manager, State};
 mod logs;
+mod signaling;
 
 type Workspace<'a> = State<'a, Arc<Store>>;
 
@@ -49,10 +50,12 @@ async fn read_evidence(
     case_id: i64,
     id: i64,
     offset: String,
+    end: Option<String>,
 ) -> Result<Preview> {
     let store = store.inner().clone();
     let offset = offset.parse().map_err(|_| "offset")?;
-    tauri::async_runtime::spawn_blocking(move || store.preview(case_id, id, offset))
+    let end = end.map(|s| s.parse()).transpose().map_err(|_| "offset")?;
+    tauri::async_runtime::spawn_blocking(move || store.preview_range(case_id, id, offset, end))
         .await
         .map_err(|_| "worker")?
 }
@@ -60,6 +63,7 @@ async fn read_evidence(
 fn main() {
     tauri::Builder::default()
         .manage(logs::Viewer::default())
+        .manage(signaling::Viewer::default())
         .setup(|app| {
             let root = app.path().app_local_data_dir()?.join("workspace");
             let store = Store::open(&root).map_err(std::io::Error::other)?;
@@ -76,6 +80,8 @@ fn main() {
             logs::open_logs,
             logs::log_page,
             logs::close_logs,
+            signaling::read_signaling,
+            signaling::cancel_signaling,
             read_evidence
         ])
         .run(tauri::generate_context!())

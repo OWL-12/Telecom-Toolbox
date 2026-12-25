@@ -7,7 +7,7 @@ vi.mock('./ipc', async importOriginal => ({
   ...await importOriginal<typeof import('./ipc')>(),
   workspace: { cases: vi.fn(), create: vi.fn(), jobs: vi.fn(), importFile: vi.fn(),
     cancel: vi.fn(), preview: vi.fn(), archive: vi.fn(), openLogs: vi.fn(),
-    logPage: vi.fn(), closeLogs: vi.fn() },
+    logPage: vi.fn(), closeLogs: vi.fn(), signaling: vi.fn(), cancelSignaling: vi.fn() },
 }))
 
 const item = { id: 1, title: '实验案例', archived: false, files: 1 }
@@ -22,6 +22,31 @@ beforeEach(() => {
   vi.mocked(workspace.jobs).mockResolvedValue([job])
 })
 afterEach(cleanup)
+
+test('selects a SIP boundary and previews exactly one SDP attribute', async () => {
+  vi.mocked(workspace.cancelSignaling).mockResolvedValue()
+  const span = { start: '566', end: '589' }
+  const attribute = { name: 'a', value: 'rtpmap:96 VP8/90000', span }
+  vi.mocked(workspace.signaling).mockResolvedValue({
+    version: '0.1.0', span: { start: '0', end: '589' }, more: false,
+    sip: { start_line: 'SIP/2.0 200 OK', method: null, status: 200, headers: [],
+      call_id: 'sample', cseq: null, branch: null, from_tag: null, to_tag: null,
+      content_type: 'application/sdp', body: {start: '345', end: '589'}, issues: [] },
+    sdp: { session: [], issues: [], media: [{kind: 'video', port: 0, protocol: 'RTP/AVP',
+      formats: ['96'], declaration: {name: 'm', value: 'video 0 RTP/AVP 96', span: {start: '510', end: '530'}},
+      fields: [attribute]}] },
+  })
+  vi.mocked(workspace.preview).mockResolvedValue({offset: '566', end: '589', text: 'a=rtpmap:96 VP8/90000', hex: '61'})
+  render(<App />)
+  fireEvent.click(await screen.findByText('SIP / SDP'))
+  await screen.findByText('SIP/2.0 200 OK')
+  fireEvent.change(screen.getByLabelText('报文边界'), {target: {value: 'single'}})
+  expect(workspace.signaling).toHaveBeenLastCalledWith(expect.any(Number), 1, 1, 'single', '0')
+  fireEvent.click(await screen.findByText(attribute.value))
+  await screen.findByText('a=rtpmap:96 VP8/90000')
+  expect(workspace.preview).toHaveBeenCalledWith(1, 1, '566', '589')
+  expect(screen.getByText('下一页', {selector: '.preview button'}).hasAttribute('disabled')).toBe(true)
+})
 
 test('opens a scoped log view, filters by UUID and seeks to the original byte', async () => {
   vi.mocked(workspace.openLogs).mockResolvedValue()
@@ -42,7 +67,7 @@ test('opens a scoped log view, filters by UUID and seeks to the original byte', 
     expect.any(Number), 1, 1, expect.objectContaining({uuid})))
   fireEvent.click(await screen.findByText('行 2–3'))
   await screen.findByText('raw evidence')
-  expect(workspace.preview).toHaveBeenCalledWith(1, 1, '42')
+  expect(workspace.preview).toHaveBeenCalledWith(1, 1, '42', '112')
   expect(screen.getByText('上一页', {selector: '.preview button'}).hasAttribute('disabled')).toBe(true)
 })
 
@@ -66,7 +91,7 @@ test('requests just the selected preview page and handles integrity errors', asy
   fireEvent.click(await screen.findByText('预览'))
   await screen.findByText('sample')
   fireEvent.click(screen.getByText('下一页'))
-  expect(workspace.preview).toHaveBeenLastCalledWith(1, 1, '16384')
+  expect(workspace.preview).toHaveBeenLastCalledWith(1, 1, '16384', undefined)
   expect((await screen.findByRole('alert')).textContent).toContain('SHA-256')
 })
 

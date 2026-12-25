@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 pub mod logs;
+pub mod signaling;
 
 #[derive(Debug, Serialize)]
 pub struct Case {

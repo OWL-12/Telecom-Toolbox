@@ -1,0 +1,9 @@
+{
+  "id": "multimedia",
+  "origin": "synthetic",
+  "license": "project-authored fixture",
+  "format": "SIP UTF-8 CRLF",
+  "size_bytes": 675,
+  "sha256": "368cd8ee0c957f9ced33d4bb8548a2f9602a658f6eedfefba02e28307f324ec9",
+  "expected": "expected.json"
+}

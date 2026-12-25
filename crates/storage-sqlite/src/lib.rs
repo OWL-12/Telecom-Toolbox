@@ -239,16 +239,26 @@ impl Store {
     }
 
     pub fn preview(&self, case_id: i64, id: i64, offset: u64) -> Result<Preview> {
+        self.preview_range(case_id, id, offset, None)
+    }
+    pub fn preview_range(
+        &self,
+        case_id: i64,
+        id: i64,
+        offset: u64,
+        end: Option<u64>,
+    ) -> Result<Preview> {
         self.with_verified(
             case_id,
             id,
             |_| Ok(()),
             |file, size| {
-                if offset > size {
+                let end = end.unwrap_or(size);
+                if offset > end || end > size {
                     return Err("offset");
                 }
                 file.seek(SeekFrom::Start(offset)).map_err(io_code)?;
-                let mut data = vec![0; (size - offset).min(PAGE_BYTES as u64) as usize];
+                let mut data = vec![0; (end - offset).min(PAGE_BYTES as u64) as usize];
                 file.read_exact(&mut data).map_err(io_code)?;
                 let hex = data
                     .chunks(16)

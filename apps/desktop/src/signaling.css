@@ -1,0 +1,23 @@
+.signaling { width: min(1060px, 96vw); height: 92vh; }
+.signaling[open] { display: flex; flex-direction: column; gap: 14px; }
+.mode-bar { flex-wrap: wrap; background: #f1f5fb; padding: 10px 12px; border-radius: 8px; }
+.mode-bar select { background: white; color: inherit; font: inherit; padding: 8px 12px; border: 1px solid #ccd9ec; border-radius: 6px; }
+.signal-content { min-height: 140px; overflow: auto; overflow-wrap: anywhere; padding-right: 6px; }
+.signal-content .line { flex-wrap: wrap; margin: 6px 0; }
+.signal-content strong { font: 600 16px/1.6 Consolas, monospace; color: #124891; }
+.signal-content dl { display: flex; gap: 10px 24px; flex-wrap: wrap; }
+.signal-content dt { font-size: 12px; color: #65778d; }
+.signal-content dd { margin: 0; font-family: Consolas, monospace; }
+.signal-content summary, .signal-content h3 { cursor: pointer; padding: 9px 0; font-size: 15px; font-weight: 600; margin: 8px 0 0; }
+.signal-content h3 { cursor: auto; }
+.signal-content details { margin-bottom: 12px; }
+.signal-fields { border: 1px solid #dde5f0; border-radius: 8px; overflow: hidden; }
+.signal-fields button {
+  display: grid; grid-template-columns: minmax(60px, 16%) minmax(0, 1fr) auto;
+  gap: 10px; text-align: left; font: 14px/1.5 Consolas, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere; width: 100%; border: 0; border-radius: 0;
+}
+.signal-fields button + button { border-top: 1px solid #edf1f6; }
+.signal-fields b { color: #145fc7; }
+.signal-fields small { font: 12px/1.6 "Microsoft YaHei UI", sans-serif; }
+.signal-warning { background: #fff4d9; color: #875010; padding: 8px 12px; margin-bottom: 6px; border-radius: 6px; }

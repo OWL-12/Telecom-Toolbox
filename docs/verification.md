@@ -1,5 +1,9 @@
 # 验证入口与测试样本
 
+## Phase 3 信令测试
+
+Full 包含 SIP 分帧与头字段、SDP 媒体作用域、原件区间回读及前端模拟 IPC 测试。[合成样本](../fixtures/sip/multimedia/input.sip) 使用 UTF-8 与 CRLF，Git 按字节保留。集成测试校验样本长度与 SHA-256，经临时数据库导入后解析 INVITE 和后续 200 OK。视频属性原文的 [566, 589) 字节应包含完整 CRLF，下一条响应从 589 开始。错误分支覆盖截断、冲突长度、未知边界、重复类型、无效正文和限额。
+
 ## Phase 0 验证入口
 
 运行 `pwsh -NoProfile -File scripts/verify.ps1 -Mode Full -Offline`。当前实现遇到首个失败时返回非零退出码，后续步骤视为阻塞。Full 还会构建嵌入本地前端的调试版 EXE。Offline 使用现有工具链及已准备的依赖缓存，网络隔离验收需要额外的系统环境。Release 的安装验收门禁待 Phase 7 落实。

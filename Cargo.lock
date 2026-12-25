@@ -2371,6 +2371,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "parser-sdp"
+version = "0.1.0"
+dependencies = [
+ "domain",
+]
+
+[[package]]
+name = "parser-sip"
+version = "0.1.0"
+dependencies = [
+ "domain",
+]
+
+[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3483,7 +3497,10 @@ dependencies = [
  "application",
  "domain",
  "parser-freeswitch",
+ "parser-sdp",
+ "parser-sip",
  "rfd",
+ "serde_json",
  "storage-sqlite",
  "tauri",
  "tauri-build",
