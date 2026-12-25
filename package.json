@@ -1,0 +1,8 @@
+{
+  "name": "telecom-toolbox-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "desktop": "pnpm --filter @telecom-toolbox/desktop exec tauri dev"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "sources": [
+    {
+      "id": "toolbox",
+      "url": "https://developer.signalwire.com/freeswitch/troubleshooting/toolbox",
+      "title": "The Diagnostic Toolbox",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "core",
+      "url": "https://developer.signalwire.com/freeswitch/configuration/core-settings",
+      "title": "Global Variables and Core Settings",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "causes",
+      "url": "https://developer.signalwire.com/freeswitch/reference/hangup-causes",
+      "title": "Hangup Cause Code Table",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "setup",
+      "url": "https://developer.signalwire.com/freeswitch/troubleshooting/call-setup",
+      "title": "Call-Setup Failures",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "variables",
+      "url": "https://developer.signalwire.com/freeswitch/reference/channel-variables",
+      "title": "Channel Variables Catalog",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "cli",
+      "url": "https://developer.signalwire.com/freeswitch/reference/cli-and-api",
+      "title": "CLI and API Command Reference",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "events",
+      "url": "https://developer.signalwire.com/freeswitch/module-reference/event-handlers",
+      "title": "Events, CDR, and Logging",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "dptools",
+      "url": "https://developer.signalwire.com/freeswitch/dialplan/dptools",
+      "title": "Dialplan Application Reference",
+      "document_version": "unversioned-web",
+      "retrieved_at": "2026-12-25",
+      "license": "unconfirmed; reference and original notes only",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "types",
+      "url": "https://github.com/signalwire/freeswitch/blob/v1.10.12/src/include/switch_types.h",
+      "title": "switch_channel_state_t",
+      "document_version": "v1.10.12",
+      "retrieved_at": "2026-12-25",
+      "license": "MPL-1.1 baseline; see tagged LICENSE and file notices",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "state",
+      "url": "https://github.com/signalwire/freeswitch/blob/v1.10.12/src/switch_channel.c",
+      "title": "switch_channel_perform_set_state",
+      "document_version": "v1.10.12",
+      "retrieved_at": "2026-12-25",
+      "license": "MPL-1.1 baseline; see tagged LICENSE and file notices",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    },
+    {
+      "id": "sofia",
+      "url": "https://github.com/signalwire/freeswitch/blob/v1.10.12/src/mod/endpoints/mod_sofia/mod_sofia.c",
+      "title": "mod_sofia cause-to-SIP mapping",
+      "document_version": "v1.10.12",
+      "retrieved_at": "2026-12-25",
+      "license": "MPL-1.1 baseline; see tagged LICENSE and file notices",
+      "local_path": "notes/freeswitch.md",
+      "raw_path": null,
+      "access": "reviewed"
+    }
+  ]
+}

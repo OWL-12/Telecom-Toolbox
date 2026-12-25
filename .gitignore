@@ -1,0 +1,10 @@
+.tools/
+node_modules/
+target/
+dist/
+apps/desktop/src-tauri/gen/
+*.local
+*.sqlite*
+*.pcap*
+*.log
+!fixtures/**/input.log

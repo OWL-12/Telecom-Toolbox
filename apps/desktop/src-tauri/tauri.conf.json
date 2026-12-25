@@ -1,0 +1,37 @@
+{
+  "productName": "Telecom Toolbox",
+  "version": "0.1.0",
+  "identifier": "com.telecomtoolbox.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Telecom Toolbox",
+        "width": 1080,
+        "height": 720,
+        "minWidth": 600,
+        "minHeight": 440
+      }
+    ],
+    "security": {
+      "capabilities": [],
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller"
+      }
+    }
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "pack_version": "0.1.0",
+  "component": "freeswitch",
+  "sources": {
+    "toolbox": {
+      "url": "https://developer.signalwire.com/freeswitch/troubleshooting/toolbox",
+      "title": "The Diagnostic Toolbox"
+    },
+    "core": {
+      "url": "https://developer.signalwire.com/freeswitch/configuration/core-settings",
+      "title": "Global Variables and Core Settings"
+    },
+    "causes": {
+      "url": "https://developer.signalwire.com/freeswitch/reference/hangup-causes",
+      "title": "Hangup Cause Code Table"
+    },
+    "setup": {
+      "url": "https://developer.signalwire.com/freeswitch/troubleshooting/call-setup",
+      "title": "Call-Setup Failures"
+    },
+    "variables": {
+      "url": "https://developer.signalwire.com/freeswitch/reference/channel-variables",
+      "title": "Channel Variables Catalog"
+    },
+    "cli": {
+      "url": "https://developer.signalwire.com/freeswitch/reference/cli-and-api",
+      "title": "CLI and API Command Reference"
+    },
+    "events": {
+      "url": "https://developer.signalwire.com/freeswitch/module-reference/event-handlers",
+      "title": "Events, CDR, and Logging"
+    },
+    "dptools": {
+      "url": "https://developer.signalwire.com/freeswitch/dialplan/dptools",
+      "title": "Dialplan Application Reference"
+    },
+    "types": {
+      "url": "https://github.com/signalwire/freeswitch/blob/v1.10.12/src/include/switch_types.h",
+      "title": "switch_channel_state_t"
+    },
+    "state": {
+      "url": "https://github.com/signalwire/freeswitch/blob/v1.10.12/src/switch_channel.c",
+      "title": "switch_channel_perform_set_state"
+    },
+    "sofia": {
+      "url": "https://github.com/signalwire/freeswitch/blob/v1.10.12/src/mod/endpoints/mod_sofia/mod_sofia.c",
+      "title": "mod_sofia cause-to-SIP mapping"
+    }
+  },
+  "log_patterns": [
+    {
+      "id": "log.levels",
+      "source_refs": [
+        "toolbox"
+      ],
+      "status": "verified",
+      "kind": "levels",
+      "description": "级别集合，CONSOLE 是特殊级别。",
+      "values": [
+        "CONSOLE",
+        "ALERT",
+        "CRIT",
+        "ERR",
+        "WARNING",
+        "NOTICE",
+        "INFO",
+        "DEBUG"
+      ]
+    },
+    {
+      "id": "log.prefix",
+      "source_refs": [
+        "core"
+      ],
+      "status": "verified",
+      "kind": "uuid",
+      "description": "日志配置影响 UUID 前缀。正文 UUID 不能充当通道前缀。"
+    },
+    {
+      "id": "log.layout",
+      "source_refs": [
+        "core"
+      ],
+      "status": "draft",
+      "kind": "format",
+      "description": "合成样本使用可选 UUID、时间、级别、源码标记和消息。采集器可能改写格式。"
+    },
+    {
+      "id": "log.timestamp",
+      "source_refs": [
+        "core"
+      ],
+      "status": "draft",
+      "kind": "timestamp",
+      "description": "接受测试画像中的本地时间及 ISO 带时区格式。缺少时区时不推断 UTC。"
+    },
+    {
+      "id": "log.origin",
+      "source_refs": [
+        "core"
+      ],
+      "status": "verified",
+      "kind": "source_location",
+      "description": "日志记录可携带文件来源。模块归属需要版本对应的构建或源码依据。"
+    },
+    {
+      "id": "log.state",
+      "source_refs": [
+        "state"
+      ],
+      "status": "verified",
+      "kind": "channel_state",
+      "description": "状态变化按通道和源内顺序观察。"
+    },
+    {
+      "id": "log.hangup",
+      "source_refs": [
+        "setup",
+        "variables"
+      ],
+      "status": "verified",
+      "kind": "hangup",
+      "description": "保留原因标识，区别当前通道和桥接腿。"
+    },
+    {
+      "id": "log.anomaly",
+      "source_refs": [
+        "setup"
+      ],
+      "status": "draft",
+      "kind": "anomaly",
+      "description": "异常级别或超时字样只用于筛选待审证据。"
+    }
+  ],
+  "hangup_causes": [
+    {
+      "id": "RECOVERY_ON_TIMER_EXPIRE",
+      "source_refs": [
+        "causes",
+        "setup",
+        "sofia"
+      ],
+      "q850": 102,
+      "explanation": "计时器到期关联的结束原因。",
+      "common_scenarios": [
+        "呼叫建立期间触发本地或上游计时限制。"
+      ],
+      "troubleshooting_steps": [
+        "核对 SIP 请求、响应、重传、方向和计时器。"
+      ],
+      "sip_mappings": [
+        {
+          "direction": "cause_to_sip",
+          "sip_status": 504,
+          "context": "Sofia cause-to-SIP fallback",
+          "applicable_versions": {
+            "min_inclusive": "1.10.12",
+            "max_inclusive": "1.10.12"
+          },
+          "source_refs": [
+            "sofia"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INCOMPATIBLE_DESTINATION",
+      "source_refs": [
+        "causes",
+        "setup",
+        "sofia"
+      ],
+      "q850": 88,
+      "explanation": "目的端兼容性不满足。",
+      "common_scenarios": [
+        "媒体参数协商失败。"
+      ],
+      "troubleshooting_steps": [
+        "比较双方 SDP 的媒体类型、编码与传输参数。"
+      ],
+      "sip_mappings": [
+        {
+          "direction": "cause_to_sip",
+          "sip_status": 488,
+          "context": "Sofia cause-to-SIP fallback",
+          "applicable_versions": {
+            "min_inclusive": "1.10.12",
+            "max_inclusive": "1.10.12"
+          },
+          "source_refs": [
+            "sofia"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NORMAL_TEMPORARY_FAILURE",
+      "source_refs": [
+        "causes",
+        "setup",
+        "sofia"
+      ],
+      "q850": 41,
+      "explanation": "暂时性失败。",
+      "common_scenarios": [
+        "上游服务短暂不可用。"
+      ],
+      "troubleshooting_steps": [
+        "确认产生响应的呼叫腿，核对同时间段的网关与服务日志。"
+      ],
+      "sip_mappings": [
+        {
+          "direction": "cause_to_sip",
+          "sip_status": 503,
+          "context": "Sofia cause-to-SIP fallback",
+          "applicable_versions": {
+            "min_inclusive": "1.10.12",
+            "max_inclusive": "1.10.12"
+          },
+          "source_refs": [
+            "sofia"
+          ]
+        }
+      ]
+    }
+  ],
+  "channel_states": [
+    {
+      "id": "CS_NEW",
+      "source_refs": [
+        "types"
+      ],
+      "description": "通道已创建",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_INIT",
+      "source_refs": [
+        "types"
+      ],
+      "description": "通道初始化",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_ROUTING",
+      "source_refs": [
+        "types"
+      ],
+      "description": "查找拨号计划扩展",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_SOFT_EXECUTE",
+      "source_refs": [
+        "types"
+      ],
+      "description": "等待外部控制执行",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_EXECUTE",
+      "source_refs": [
+        "types"
+      ],
+      "description": "执行拨号计划",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_EXCHANGE_MEDIA",
+      "source_refs": [
+        "types"
+      ],
+      "description": "与另一通道交换媒体",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_PARK",
+      "source_refs": [
+        "types"
+      ],
+      "description": "驻留等待命令",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_CONSUME_MEDIA",
+      "source_refs": [
+        "types"
+      ],
+      "description": "接收并丢弃媒体",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_HIBERNATE",
+      "source_refs": [
+        "types"
+      ],
+      "description": "休眠等待",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_RESET",
+      "source_refs": [
+        "types"
+      ],
+      "description": "重置通道状态",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_HANGUP",
+      "source_refs": [
+        "types"
+      ],
+      "description": "通道进入挂断处理",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_REPORTING",
+      "source_refs": [
+        "types"
+      ],
+      "description": "进入通话明细收集",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_DESTROY",
+      "source_refs": [
+        "types"
+      ],
+      "description": "进入销毁阶段",
+      "kind": "state",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "id": "CS_NONE",
+      "source_refs": [
+        "types"
+      ],
+      "description": "枚举哨兵",
+      "kind": "sentinel",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    }
+  ],
+  "channel_transitions": [
+    {
+      "from": "CS_NEW",
+      "to": "CS_INIT",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "from": "CS_INIT",
+      "to": "CS_ROUTING",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "from": "CS_ROUTING",
+      "to": "CS_EXECUTE",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "from": "CS_EXECUTE",
+      "to": "CS_EXCHANGE_MEDIA",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "from": "CS_PARK",
+      "to": "CS_EXECUTE",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "from": "CS_HANGUP",
+      "to": "CS_REPORTING",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    },
+    {
+      "from": "CS_REPORTING",
+      "to": "CS_DESTROY",
+      "source_refs": [
+        "state"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    }
+  ],
+  "state_anomalies": [
+    {
+      "id": "state.after-destroy",
+      "source_refs": [
+        "state"
+      ],
+      "description": "同一通道观测到销毁后又回到活动状态时，先核对日志排序、来源和 UUID；源码阻止挂断后的状态回退。",
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "fs.timer-expire-after-routing",
+      "rule_version": 1,
+      "title": "路由后出现计时器相关挂断",
+      "category": "freeswitch",
+      "severity": "warning",
+      "status": "draft",
+      "match_conditions": {
+        "correlation_key": "channel_uuid",
+        "max_span_ms": 120000,
+        "sequence": [
+          {
+            "kind": "state",
+            "value": "CS_ROUTING"
+          },
+          {
+            "kind": "hangup",
+            "value": "RECOVERY_ON_TIMER_EXPIRE"
+          }
+        ]
+      },
+      "explanation": "同一通道先记录路由状态，随后报告计时器相关挂断。具体计时器与根因需要补充证据。",
+      "possible_causes": [
+        "本地呼叫建立计时器到期",
+        "上游返回超时相关响应"
+      ],
+      "troubleshooting_steps": [
+        "核对同一事务的请求、重传、响应方向及计时配置。"
+      ],
+      "source_refs": [
+        "setup",
+        "causes"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      },
+      "confidence_level": "limited"
+    },
+    {
+      "rule_id": "fs.sip-408-with-timer-cause",
+      "rule_version": 1,
+      "title": "观察到 SIP 408 和计时器挂断",
+      "category": "freeswitch",
+      "severity": "warning",
+      "status": "draft",
+      "match_conditions": {
+        "correlation_key": "channel_uuid",
+        "max_span_ms": 120000,
+        "sequence": [
+          {
+            "kind": "sip_status",
+            "value": "408"
+          },
+          {
+            "kind": "hangup",
+            "value": "RECOVERY_ON_TIMER_EXPIRE"
+          }
+        ]
+      },
+      "explanation": "同一通道依次观察到 SIP 408 和计时器相关挂断。两者的事务关系和响应产生方需独立确认。",
+      "possible_causes": [
+        "本地或中间节点对等待超时作出响应"
+      ],
+      "troubleshooting_steps": [
+        "识别 SIP 响应发送方，使用 Via branch 和 CSeq 核对事务。"
+      ],
+      "source_refs": [
+        "setup",
+        "dptools"
+      ],
+      "applicable_versions": {
+        "min_inclusive": "1.10.12",
+        "max_inclusive": "1.10.12"
+      },
+      "confidence_level": "limited"
+    }
+  ]
+}

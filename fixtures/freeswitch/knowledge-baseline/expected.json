@@ -1,0 +1,22 @@
+{
+  "levels": [
+    "DEBUG",
+    "ERR",
+    "NOTICE",
+    "WARNING",
+    "INFO",
+    "INFO"
+  ],
+  "missing_uuid_line": 3,
+  "unknown_cause": "UNKNOWN_EXAMPLE",
+  "matches": {
+    "fs.timer-expire-after-routing": [
+      1,
+      5
+    ],
+    "fs.sip-408-with-timer-cause": [
+      4,
+      5
+    ]
+  }
+}

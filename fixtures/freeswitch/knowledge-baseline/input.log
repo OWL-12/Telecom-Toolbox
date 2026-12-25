@@ -1,0 +1,6 @@
+aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa 2026-01-01T00:00:00.123456Z [DEBUG] switch_channel.c:100 state=CS_ROUTING
+bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb 2026-01-01T00:00:01Z [ERR] mod_sofia.c:120 hangup=RECOVERY_ON_TIMER_EXPIRE
+2026-01-01 00:00:02.000001 [NOTICE] mod_logfile.c:42 logger marker
+aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa 2026-01-01T01:00:03+01:00 [WARNING] mod_sofia.c:121 sip_status=408
+aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa 2026-01-01T00:00:04Z [INFO] mod_sofia.c:122 hangup=RECOVERY_ON_TIMER_EXPIRE
+bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb 2026-01-01T00:00:05Z [INFO] mod_sofia.c:123 hangup=UNKNOWN_EXAMPLE

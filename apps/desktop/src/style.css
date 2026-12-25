@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #192f43;
+  background: #f6f9fc;
+  font: 15px/1.65 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+.workspace { display: grid; min-height: 100vh; grid-template-rows: auto 1fr; }
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  font-size: 18px;
+  font-weight: 650;
+  background: white;
+  border-bottom: 1px solid #dce6ef;
+}
+.mark, .signal { display: flex; justify-content: center; align-items: center; gap: 3px; }
+.mark { width: 34px; height: 34px; border-radius: 9px; background: #145fc7; }
+i { width: 2px; height: 6px; background: white; border-radius: 5px; }
+.mark i:nth-child(even) { height: 13px; }
+.mark i:nth-child(3) { height: 22px; }
+.status { margin-left: auto; font-size: 13px; font-weight: 500; color: #376059; }
+.status::before {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16866d;
+  margin-right: 8px;
+}
+main { place-self: center; text-align: center; padding: 30px; }
+.signal { gap: 6px; }
+.signal i { width: 5px; background: #1969ce; }
+.signal i:nth-child(even) { background: #65a1e7; }
+h1 { font-size: 29px; margin: 24px 0 6px; }
+p { color: #52677d; margin: 0; }
+details { margin-top: 24px; font-size: 14px; }
+summary { color: #145fc7; cursor: pointer; }
+details p { margin-top: 10px; }

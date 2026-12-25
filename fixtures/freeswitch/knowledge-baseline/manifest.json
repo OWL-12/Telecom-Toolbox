@@ -1,0 +1,10 @@
+{
+  "id": "knowledge-baseline",
+  "origin": "synthetic",
+  "license": "project-authored fixture",
+  "format": "UTF-8 synthetic log profile",
+  "expected": "expected.json",
+  "notes": "UUIDs, source markers, and message key/value fields are invented; no real site data.",
+  "size_bytes": 611,
+  "sha256": "ca1b55a957550bec134302859cf07fb6708fdc0eb539daa1d427583ffcd7a98a"
+}
