@@ -1,0 +1,46 @@
+import { invoke } from '@tauri-apps/api/core'
+
+export type Case = { id: number; title: string; archived: boolean; files: number }
+export type Job = {
+  id: number
+  name: string
+  state: 'copying' | 'verifying' | 'cancelling' | 'failed' | 'cancelled' | 'completed' | 'duplicate'
+  size: string
+  progress: string
+  error: string | null
+  artifact: number | null
+  sha256: string | null
+  created: number
+}
+export type Preview = { offset: string; end: string; text: string; hex: string }
+
+export const workspace = {
+  cases: (archived: boolean, before?: number) => invoke<Case[]>('list_cases', { archived, before }),
+  create: (title: string) => invoke<number>('create_case', { title }),
+  archive: (id: number, archived: boolean) => invoke<void>('archive_case', { id, archived }),
+  jobs: (caseId: number, before?: number) => invoke<Job[]>('list_jobs', { caseId, before }),
+  importFile: (caseId: number) => invoke<number | null>('enqueue_import', { caseId }),
+  cancel: (id: number) => invoke<void>('cancel_job', { id }),
+  preview: (caseId: number, id: number, offset: string) =>
+    invoke<Preview>('read_evidence', { caseId, id, offset }),
+}
+
+const messages: Record<string, string> = {
+  invalid_title: '请输入 1 到 80 个字符的案例名称。',
+  busy: '正在导入文件，请先等待完成或取消当前任务。',
+  invalid_file: '请选择本机的普通文件。',
+  permission: '没有文件访问权限，请检查文件是否被占用。',
+  missing: '文件不存在，请检查本地存储。',
+  interrupted: '上次导入中断，请重新导入。',
+  orphan: '检测到未登记的副本，已保留在工作区，请人工核对。',
+  database: '本地数据库读写失败。',
+  disk_full: '磁盘空间不足，请释放空间后重试。',
+  cancelled: '已取消',
+  file_io: '文件读写失败，请检查文件是否被占用。',
+  integrity: 'SHA-256 校验失败，无法使用此副本。',
+  size_changed: '文件长度发生变化，请重新核对原件。',
+  inactive: '请先恢复已归档案例。',
+}
+export function message(error: unknown) {
+  return messages[String(error)] ?? '操作失败，请检查本地工作区。'
+}

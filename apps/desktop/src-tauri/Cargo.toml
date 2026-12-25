@@ -11,4 +11,8 @@ custom-protocol = ["tauri/custom-protocol"]
 tauri-build = "2"
 
 [dependencies]
+storage-sqlite = { path = "../../../crates/storage-sqlite" }
+application = { path = "../../../crates/application" }
+domain = { path = "../../../crates/domain" }
+rfd = "0.15"
 tauri = "2"

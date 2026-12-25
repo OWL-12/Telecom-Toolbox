@@ -1,12 +1,57 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
+import { workspace, type Job } from './ipc'
 
-test('shows offline status and exposes build information locally', () => {
+vi.mock('./ipc', async importOriginal => ({
+  ...await importOriginal<typeof import('./ipc')>(),
+  workspace: { cases: vi.fn(), create: vi.fn(), jobs: vi.fn(), importFile: vi.fn(),
+    cancel: vi.fn(), preview: vi.fn(), archive: vi.fn() },
+}))
+
+const item = { id: 1, title: '实验案例', archived: false, files: 1 }
+const job: Job = { id: 2, name: 'sample.log', size: '18000', state: 'completed', error: null,
+  sha256: 'abc', progress: '18000', artifact: 1, created: 1 }
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+  vi.mocked(workspace.cases).mockResolvedValue([item])
+  vi.mocked(workspace.jobs).mockResolvedValue([job])
+})
+afterEach(cleanup)
+
+test('creates a case in the offline workspace', async () => {
+  vi.mocked(workspace.cases).mockResolvedValueOnce([])
+  vi.mocked(workspace.create).mockResolvedValue(1)
   render(<App />)
   expect(screen.getByText('离线模式')).toBeTruthy()
-  const about = screen.getByText('关于 Telecom Toolbox')
-  fireEvent.click(about)
-  expect(about.closest('details')?.open).toBe(true)
-  expect(screen.getByText(/^版本 /)).toBeTruthy()
+  fireEvent.click(screen.getByText('创建案例'))
+  const input = screen.getByLabelText('案例名称')
+  fireEvent.change(input, { target: { value: item.title } })
+  fireEvent.submit(input.closest('form')!)
+  await screen.findByText('sample.log')
+  expect(workspace.create).toHaveBeenCalledWith(item.title)
+})
+
+test('requests just the selected preview page and handles integrity errors', async () => {
+  vi.mocked(workspace.preview).mockResolvedValueOnce({ offset: '0', end: '16384', text: 'sample', hex: '73' })
+    .mockRejectedValueOnce('integrity')
+  render(<App />)
+  fireEvent.click(await screen.findByText('预览'))
+  await screen.findByText('sample')
+  fireEvent.click(screen.getByText('下一页'))
+  expect(workspace.preview).toHaveBeenLastCalledWith(1, 1, '16384')
+  expect((await screen.findByRole('alert')).textContent).toContain('SHA-256')
+})
+
+test('imports and cancels the running job', async () => {
+  vi.mocked(workspace.jobs).mockResolvedValueOnce([]).mockResolvedValue([{...job, state: 'copying', artifact: null}])
+  vi.mocked(workspace.importFile).mockResolvedValue(2)
+  vi.mocked(workspace.cancel).mockResolvedValue()
+  render(<App />)
+  fireEvent.click(await screen.findByText(/导入文件/))
+  fireEvent.click(await screen.findByRole('button', { name: '取消' }))
+  await waitFor(() => expect(workspace.cancel).toHaveBeenCalledWith(2))
 })

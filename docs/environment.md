@@ -1,5 +1,9 @@
 # Windows 开发环境清单
 
+## Phase 1 增量依赖
+
+SQLite 使用 rusqlite 0.37.0 的 bundled 特性，由 MSVC 编译。文件选择使用 rfd 0.15.4，SHA-256 使用 sha2 0.11.3，临时文件提交使用 tempfile 3.27.0。桌面 TypeScript 通过 @tauri-apps/api 2 调用本地命令。具体版本见两套锁文件，依赖预热与离线验证步骤见 [项目入口](../README.md)。
+
 ## Phase 0 开发机
 
 Windows build 26300，VS 18.8 的 C++ 工具位于 D 盘，Windows SDK 10.0.26100.0。Rust 1.94.0 x86_64-pc-windows-msvc 已通过本地编译和链接探针。项目私有 Rust 工具链和缓存位于忽略目录 `.tools`。本机通过 rsproxy.cn 镜像预热 Windows crate 缓存，标准 checkout 使用 Cargo 默认软件源。工具链组件使用官方清单中的 SHA-256 校验。
