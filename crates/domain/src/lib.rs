@@ -1,5 +1,7 @@
 use serde::Serialize;
 
+pub mod logs;
+
 #[derive(Debug, Serialize)]
 pub struct Case {
     pub id: i64,

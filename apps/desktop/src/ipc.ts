@@ -14,7 +14,44 @@ export type Job = {
 }
 export type Preview = { offset: string; end: string; text: string; hex: string }
 
+export type LogQuery = {
+  level: string
+  uuid: string
+  keyword: string
+  merge: boolean
+  gbk: boolean
+  offset_minutes: number | null
+}
+export type LogEvent = {
+  line: number
+  last_line: number
+  start: string
+  end: string
+  timestamp: string | null
+  utc_ns: string | null
+  uuid: string | null
+  level: string | null
+  location: string | null
+  message: string
+  shortened: boolean
+  issues: string[]
+}
+export type LogPage = {
+  events: LogEvent[]
+  scanned: string
+  lines: number
+  issues: number
+  recognized: number
+  more: boolean
+  version: string
+  coverage: 'scanning' | 'complete' | 'partial' | 'empty'
+}
+
 export const workspace = {
+  openLogs: (id: number, caseId: number, artifact: number, query: LogQuery) =>
+    invoke<void>('open_logs', { id, caseId, artifact, query }),
+  logPage: (id: number, index: number) => invoke<LogPage>('log_page', { id, index }),
+  closeLogs: (id: number) => invoke<void>('close_logs', { id }),
   cases: (archived: boolean, before?: number) => invoke<Case[]>('list_cases', { archived, before }),
   create: (title: string) => invoke<number>('create_case', { title }),
   archive: (id: number, archived: boolean) => invoke<void>('archive_case', { id, archived }),
@@ -26,6 +63,8 @@ export const workspace = {
 }
 
 const messages: Record<string, string> = {
+  invalid_filter: '请检查时区和筛选条件。',
+  reading: '当前页正在读取。',
   invalid_title: '请输入 1 到 80 个字符的案例名称。',
   busy: '正在导入文件，请先等待完成或取消当前任务。',
   invalid_file: '请选择本机的普通文件。',

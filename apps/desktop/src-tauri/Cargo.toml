@@ -11,8 +11,12 @@ custom-protocol = ["tauri/custom-protocol"]
 tauri-build = "2"
 
 [dependencies]
+parser-freeswitch = { path = "../../../crates/parser-freeswitch" }
 storage-sqlite = { path = "../../../crates/storage-sqlite" }
 application = { path = "../../../crates/application" }
 domain = { path = "../../../crates/domain" }
 rfd = "0.15"
 tauri = "2"
+
+[dev-dependencies]
+tempfile = "3"

@@ -209,7 +209,13 @@ impl Store {
         if running { Ok(()) } else { Err("cancelled") }
     }
 
-    pub fn preview(&self, case_id: i64, id: i64, offset: u64) -> Result<Preview> {
+    pub fn with_verified<T>(
+        &self,
+        case_id: i64,
+        id: i64,
+        check: impl FnMut(u64) -> Result<()>,
+        read: impl FnOnce(&mut File, u64) -> Result<T>,
+    ) -> Result<T> {
         let (key, size, expected): (String, u64, String) = Self::connect(&self.root)?
             .query_row(
                 "SELECT managed_key,size_bytes,sha256 FROM artifacts WHERE case_id=?1 AND id=?2",
@@ -219,38 +225,49 @@ impl Store {
             .optional()
             .map_err(db)?
             .ok_or("missing")?;
-        if offset > size {
-            return Err("offset");
-        }
         // Windows FILE_SHARE_READ keeps the verified handle immutable across pages.
         let mut cached = self.verified.lock().map_err(|_| "file_io")?;
         if !cfg!(windows) || cached.as_ref().is_none_or(|(current, _)| current != &key) {
             let mut file = open_stable(&key_path(&self.root, &key)?)?;
-            if transfer(&mut file, std::io::sink(), size, |_| Ok(()))? != expected {
+            if transfer(&mut file, std::io::sink(), size, check)? != expected {
                 return Err("integrity");
             }
             *cached = Some((key, file));
         }
         let (_, file) = cached.as_mut().ok_or("file_io")?;
-        file.seek(SeekFrom::Start(offset)).map_err(io_code)?;
-        let mut data = vec![0; (size - offset).min(PAGE_BYTES as u64) as usize];
-        file.read_exact(&mut data).map_err(io_code)?;
-        let hex = data
-            .chunks(16)
-            .map(|line| {
-                line.iter()
-                    .map(|byte| format!("{byte:02X}"))
+        read(file, size)
+    }
+
+    pub fn preview(&self, case_id: i64, id: i64, offset: u64) -> Result<Preview> {
+        self.with_verified(
+            case_id,
+            id,
+            |_| Ok(()),
+            |file, size| {
+                if offset > size {
+                    return Err("offset");
+                }
+                file.seek(SeekFrom::Start(offset)).map_err(io_code)?;
+                let mut data = vec![0; (size - offset).min(PAGE_BYTES as u64) as usize];
+                file.read_exact(&mut data).map_err(io_code)?;
+                let hex = data
+                    .chunks(16)
+                    .map(|line| {
+                        line.iter()
+                            .map(|byte| format!("{byte:02X}"))
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    })
                     .collect::<Vec<_>>()
-                    .join(" ")
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-        Ok(Preview {
-            offset: offset.to_string(),
-            end: (offset + data.len() as u64).to_string(),
-            text: String::from_utf8_lossy(&data).into_owned(),
-            hex,
-        })
+                    .join("\n");
+                Ok(Preview {
+                    offset: offset.to_string(),
+                    end: (offset + data.len() as u64).to_string(),
+                    text: String::from_utf8_lossy(&data).into_owned(),
+                    hex,
+                })
+            },
+        )
     }
 }
 

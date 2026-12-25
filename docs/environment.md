@@ -1,5 +1,9 @@
 # Windows 开发环境清单
 
+## Phase 2 增量依赖
+
+FreeSWITCH 文本解析使用 encoding_rs 0.8.44、regex 1.13.2、time 0.3.55 和 memchr 2.8.4。由 Cargo.lock 固定，按根目录指引预热后可离线构建。基准使用临时文件和 SHA-256，需要至少 2 GiB 临时空间。
+
 ## Phase 1 增量依赖
 
 SQLite 使用 rusqlite 0.37.0 的 bundled 特性，由 MSVC 编译。文件选择使用 rfd 0.15.4，SHA-256 使用 sha2 0.11.3，临时文件提交使用 tempfile 3.27.0。桌面 TypeScript 通过 @tauri-apps/api 2 调用本地命令。具体版本见两套锁文件，依赖预热与离线验证步骤见 [项目入口](../README.md)。

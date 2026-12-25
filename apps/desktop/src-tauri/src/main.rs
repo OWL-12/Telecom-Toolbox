@@ -4,6 +4,7 @@ use domain::{Case, Job, Preview, Result};
 use std::sync::Arc;
 use storage_sqlite::Store;
 use tauri::{Manager, State};
+mod logs;
 
 type Workspace<'a> = State<'a, Arc<Store>>;
 
@@ -58,6 +59,7 @@ async fn read_evidence(
 
 fn main() {
     tauri::Builder::default()
+        .manage(logs::Viewer::default())
         .setup(|app| {
             let root = app.path().app_local_data_dir()?.join("workspace");
             let store = Store::open(&root).map_err(std::io::Error::other)?;
@@ -71,6 +73,9 @@ fn main() {
             list_jobs,
             enqueue_import,
             cancel_job,
+            logs::open_logs,
+            logs::log_page,
+            logs::close_logs,
             read_evidence
         ])
         .run(tauri::generate_context!())

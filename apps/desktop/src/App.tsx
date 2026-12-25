@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { message, workspace, type Case, type Job } from './ipc'
 import { Evidence } from './Evidence'
+import { Logs } from './Logs'
 
 const states = {
   copying: '复制中', verifying: '校验中', cancelling: '取消中', failed: '失败',
@@ -133,6 +134,7 @@ function Imports({item, updated}: {item: Case; updated: () => void}) {
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(false)
   const [preview, setPreview] = useState<Job>()
+  const [logs, setLogs] = useState<Job>()
   const active = jobs.some(running)
   const update = useRef(updated)
   update.current = updated
@@ -185,10 +187,15 @@ function Imports({item, updated}: {item: Case; updated: () => void}) {
         <span className={job.error ? 'muted' : 'success'}>{states[job.state]}</span>
         {running(job) ? <button disabled={job.state === 'cancelling'}
           onClick={() => workspace.cancel(job.id).catch(reason => setError(message(reason)))}>取消</button> :
-          job.artifact && <button disabled={!!job.error} onClick={() => setPreview(job)}>预览</button>}
+          job.artifact && <div className="file-actions">
+            <button disabled={!!job.error} onClick={() => setPreview(job)}>预览</button>
+            {!/\.pcap(ng)?$/i.test(job.name) &&
+              <button className="primary" disabled={!!job.error} onClick={() => setLogs(job)}>解析日志</button>}
+          </div>}
       </article>)}
     </section>
     {!active && <Pager history={history} rows={jobs} change={setHistory} />}
     {preview && <Evidence caseId={item.id} job={preview} close={() => setPreview(undefined)} />}
+    {logs && <Logs caseId={item.id} job={logs} close={() => setLogs(undefined)} />}
   </>
 }
