@@ -1,4 +1,4 @@
-use domain::signaling::{Field, Media, Sdp, Span, issue};
+use domain::signaling::{AudioReview, Field, FieldRef, Media, Sdp, Span, issue};
 
 const MAX_FIELDS: usize = 512;
 const MAX_BYTES: usize = 64 * 1024;
@@ -25,12 +25,69 @@ fn media(declaration: Field, issues: &mut Vec<&'static str>) -> Media {
         issue(issues, "invalid_media")
     }
     Media {
+        audio: None,
         declaration,
         kind,
         port,
         protocol,
         formats,
         fields: Vec::new(),
+    }
+}
+
+fn scoped(
+    session: &[Field],
+    media: &[Field],
+    matches: impl Fn(&Field) -> bool,
+) -> (Option<FieldRef>, bool) {
+    for (is_session, fields) in [(false, media), (true, session)] {
+        let mut hits = fields.iter().enumerate().filter(|(_, f)| matches(f));
+        if let Some((index, _)) = hits.next() {
+            return (
+                Some(FieldRef {
+                    session: is_session,
+                    index,
+                }),
+                hits.next().is_some(),
+            );
+        }
+    }
+    (None, false)
+}
+
+fn review(session: &[Field], media: &[Field], complete: bool) -> AudioReview {
+    let (connection, multiple_connections) = scoped(session, media, |f| f.name == "c");
+    let (direction_field, duplicate) = scoped(session, media, |f| {
+        f.name == "a"
+            && matches!(
+                f.value.trim(),
+                "sendrecv" | "sendonly" | "recvonly" | "inactive"
+            )
+    });
+    let direction = if duplicate {
+        "方向属性重复，需核对"
+    } else if let Some(r) = &direction_field {
+        let field = if r.session {
+            &session[r.index]
+        } else {
+            &media[r.index]
+        };
+        match field.value.trim() {
+            "sendonly" => "仅发送",
+            "recvonly" => "仅接收",
+            "inactive" => "暂停收发",
+            _ => "双向收发",
+        }
+    } else if complete {
+        "双向收发（默认）"
+    } else {
+        "方向待核实"
+    };
+    AudioReview {
+        connection,
+        multiple_connections,
+        direction,
+        direction_field,
     }
 }
 
@@ -90,6 +147,15 @@ pub fn parse(input: &[u8], base: u64) -> Sdp {
             .any(|name| !result.session.iter().any(|f| f.name == *name))
     {
         issue(&mut result.issues, "invalid_sdp")
+    }
+    for section in &mut result.media {
+        if section.kind == "audio" {
+            section.audio = Some(review(
+                &result.session,
+                &section.fields,
+                result.issues.is_empty(),
+            ));
+        }
     }
     result
 }

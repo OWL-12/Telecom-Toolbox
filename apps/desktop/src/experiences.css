@@ -1,0 +1,33 @@
+.media-help,.audio-review {display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; background:#eff5fc; border-radius:8px; margin:8px 0}
+.media-help strong,.signal-content .media-help strong {font:600 14px "Microsoft YaHei",sans-serif; color:#28486e; margin-right:6px}
+.media-help button,.audio-review button {font-size:13px; color:#1154a5; padding:5px 10px}
+.audio-review {background:#eef7f5; font-size:13px}
+.audio-review button {white-space:normal; overflow-wrap:anywhere; text-align:left; color:#116354}
+.library-open {font-size:14px; font-weight:500; color:#145fc7; margin-left:auto}
+.library-open + .status {margin-left:4px}
+.related-notes {display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0}
+.related-notes span {max-width:100%; overflow-wrap:anywhere;color:#25665d; background:#e7f6f1; border-radius:6px; padding:5px 10px; font-size:13px}
+.experience-library {width:min(760px,94vw); max-height:90vh; overflow:auto; overflow-wrap:anywhere}
+.experience-library .line {display:flex; align-items:center; justify-content:space-between; gap:12px}
+.experience-library h2 {font-size:20px; margin:0}
+.experience-library fieldset {border:0; padding:0; margin:0 0 18px; min-width:0}
+.experience-library textarea {display:block; resize:vertical; width:100%; margin-top:6px; padding:9px 14px; font:inherit; color:inherit; border:1px solid #d6dfeb; border-radius:7px}
+.note-search {display:flex; align-items:center; gap:8px; margin:18px 0 12px}
+.note-search input {margin:0; flex:1; min-width:0}
+.experience-library article {display:block; border-top:1px solid #dce5ef; padding:14px 0; margin-top:10px}
+.experience-library article button {font-size:13px; color:#1359ac}
+.experience-library h3 {margin:8px 0; font-size:16px}
+.experience-library dl {display:grid; grid-template-columns:66px minmax(0,1fr); gap:10px; margin-bottom:0}
+.experience-library dd {margin:0; white-space:pre-wrap}
+.experience-library dt,.experience-library small {color:#536980}
+.experience-library dt:last-of-type {color:#08715c}
+.experience-library h3 small {font-size:12px; font-weight:400; margin-left:6px}
+.builtin-guides {margin-top:18px}
+.builtin-guides details {border-bottom:1px solid #dce5ef}
+.builtin-guides summary {padding:12px 8px; cursor:pointer}
+.builtin-guides summary:hover {background:#f3f7fd}
+.builtin-guides strong {color:#18539a; margin-right:6px}
+.builtin-guides details[open] {background:#f3f7fd; border-radius:8px}
+.builtin-guides dl {margin:0; padding:4px 16px}
+.builtin-guides .line {padding:12px 16px}
+.builtin-guides button {font-size:13px; color:#1359ac}

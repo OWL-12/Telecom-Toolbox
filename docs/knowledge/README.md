@@ -2,6 +2,14 @@
 
 [来源清单](sources.yaml) · [FreeSWITCH 笔记](notes/freeswitch.md) · [原件归档约定](raw/README.md) · [FreeSWITCH v0.1.0 知识包](../../knowledge/freeswitch/pack.json)
 
+## 内置排障参考
+
+[guides.json](../../knowledge/freeswitch/guides.json) 独立发布版本 v1.1.0，共 23 条中文排查建议。每条含唯一 ID、匹配类型、现象、可能原因、核对证据、处理建议、复测方法和来源 ID。出处复用 pack.json 的 sources 或 guides.json 的媒体参考目录，主要参考 [挂断原因表](https://developer.signalwire.com/freeswitch/reference/hangup-causes/) 和 [呼叫建立失败排查](https://developer.signalwire.com/freeswitch/troubleshooting/call-setup/)。处置及复测为项目整理的建议，状态码为排查线索，具体方向与映射依赖版本、模块及呼叫腿。条目独立于已核验知识条目计数和诊断规则。
+
+媒体参考依据 [RFC 3264](https://www.rfc-editor.org/rfc/rfc3264.html)、[RFC 8866](https://www.rfc-editor.org/rfc/rfc8866.html)、[RFC 3550](https://www.rfc-editor.org/rfc/rfc3550.html)、[RFC 3261](https://www.rfc-editor.org/rfc/rfc3261.html) 和 [RFC 4028](https://www.rfc-editor.org/rfc/rfc4028.html)。MEDIA_TIMEOUT 名称核对自本地 FreeSWITCH 1.10.13-dev 的 src/switch_channel.c 与 src/include/switch_types.h，版本取 configure.ac，源码副本无 Git 提交信息。
+
+Rust 编译时嵌入，首次读取校验 ID、长度和来源，按故障类型精确匹配或按空白分词查找，最多 64 条。条目只读，校验失败时个人经验仍可单独读写。
+
 ## 数据与版本
 
 | 字段 | 约定 |
@@ -36,3 +44,5 @@
 ## 验证结果
 
 Node v24.14.1 本地验证通过 13 项。日志验证使用合成画像，涵盖精确字节范围、缺失 UUID、时间偏移、日志级别、未知原因及多行关联。装载验证涵盖来源、无效规则、重复 ID、包大小、未知结构版本、版本兼容和本地文件缺失。测试未运行 FreeSWITCH 进程。
+
+[系统异常来源](notes/system.md) 记录内置 Rust 系统异常识别规则的版本和源码位置。

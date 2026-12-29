@@ -1,3 +1,7 @@
 [workspace]
 members = ["apps/desktop/src-tauri", "crates/*"]
 resolver = "3"
+
+# Keep full artifact verification fast in the development desktop build.
+[profile.dev.package.sha2]
+opt-level = 3

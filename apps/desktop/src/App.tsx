@@ -1,8 +1,42 @@
 import { useEffect, useRef, useState } from 'react'
 import { message, workspace, type Case, type Job } from './ipc'
+import { ExperienceLibrary } from './Experiences'
 import { Evidence } from './Evidence'
 import { Logs } from './Logs'
+import { Calls } from './Calls'
 import { SignalingView } from './SignalingView'
+
+function Maintenance() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  async function run(restore: boolean) {
+    setBusy(true)
+    setNotice('')
+    try {
+      const path = await workspace.manageData(restore)
+      if (path) setNotice('已备份到 ' + path)
+    } catch (err) {
+      setNotice(message(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <>
+    <button onClick={() => { setNotice(''); dialog.current?.showModal() }}>备份与恢复</button>
+    <dialog ref={dialog} aria-label="备份与恢复" onCancel={event => { if (busy) event.preventDefault() }}>
+      <h2>备份与恢复</h2>
+      <p>备份包含所有案例、日志副本和个人经验。内容未加密，请存放在安全的本地目录。</p>
+      <p>恢复会切换到备份副本，保留原工作区。恢复成功后请重新打开程序。</p>
+      <p role="status" style={{ overflowWrap: 'anywhere' }}>{busy ? '处理中，请勿关闭程序…' : notice}</p>
+      <div className="actions">
+        <button disabled={busy} onClick={() => dialog.current?.close()}>关闭</button>
+        <button disabled={busy} onClick={() => run(true)}>从备份恢复</button>
+        <button disabled={busy} className="primary" onClick={() => run(false)}>创建备份</button>
+      </div>
+    </dialog>
+  </>
+}
 
 const states = {
   copying: '复制中', verifying: '校验中', cancelling: '取消中', failed: '失败',
@@ -27,6 +61,7 @@ function Pager({ history, rows, change }: {
 }
 
 export function App() {
+  const [library, setLibrary] = useState(false)
   const [cases, setCases] = useState<Case[]>([])
   const [selected, setSelected] = useState<number>()
   const [archived, setArchived] = useState(false)
@@ -71,6 +106,8 @@ export function App() {
     <header>
       <span className="mark" aria-hidden="true"><i /><i /><i /><i /><i /></span>
       Telecom Toolbox
+      <button className="library-open" onClick={() => setLibrary(true)}>故障经验库</button>
+      {library && <ExperienceLibrary close={() => setLibrary(false)} />}
       <span className="status">离线模式</span>
     </header>
     <aside>
@@ -85,6 +122,7 @@ export function App() {
         {!cases.length && <p>{archived ? '暂无归档案例' : '暂无案例'}</p>}
       </section>
       <Pager history={history} rows={cases} change={page => navigate(archived, page)} />
+      <Maintenance />
     </aside>
     <main>
       {error && <p role="alert">{error}</p>}
@@ -136,6 +174,9 @@ function Imports({item, updated}: {item: Case; updated: () => void}) {
   const [picking, setPicking] = useState(false)
   const [preview, setPreview] = useState<Job>()
   const [logs, setLogs] = useState<Job>()
+  const [logPhone, setLogPhone] = useState('')
+  const [calls, setCalls] = useState<Job>()
+  const [overview, setOverview] = useState(false)
   const [signaling, setSignaling] = useState<Job>()
   const active = jobs.some(running)
   const update = useRef(updated)
@@ -190,17 +231,28 @@ function Imports({item, updated}: {item: Case; updated: () => void}) {
         {running(job) ? <button disabled={job.state === 'cancelling'}
           onClick={() => workspace.cancel(job.id).catch(reason => setError(message(reason)))}>取消</button> :
           job.artifact && <div className="file-actions">
-            <button disabled={!!job.error} onClick={() => setPreview(job)}>预览</button>
-            {!/\.pcap(ng)?$/i.test(job.name) && <>
-              <button disabled={!!job.error} onClick={() => setSignaling(job)}>SIP / SDP</button>
-              <button className="primary" disabled={!!job.error} onClick={() => setLogs(job)}>解析日志</button>
+            {/\.pcap(ng)?$/i.test(job.name) ? <button disabled={!!job.error} onClick={() => setPreview(job)}>预览</button> : <>
+              <button className="primary" disabled={!!job.error} onClick={() => setCalls(job)}>通话追踪</button>
+              <button disabled={!!job.error} onClick={() => {setOverview(true); setCalls(job)}}>健康分析</button>
+              <details className="file-more">
+                <summary>更多</summary>
+                <div className="file-actions" onClick={e => e.currentTarget.closest('details')?.removeAttribute('open')}>
+                  <button disabled={!!job.error} onClick={() => setPreview(job)}>预览</button>
+                  <button disabled={!!job.error} onClick={() => setLogs(job)}>解析日志</button>
+                  <button disabled={!!job.error} onClick={() => setSignaling(job)}>SIP / SDP</button>
+                </div>
+              </details>
             </>}
           </div>}
       </article>)}
     </section>
     {!active && <Pager history={history} rows={jobs} change={setHistory} />}
     {preview && <Evidence caseId={item.id} job={preview} close={() => setPreview(undefined)} />}
-    {logs && <Logs caseId={item.id} job={logs} close={() => setLogs(undefined)} />}
-    {signaling && <SignalingView caseId={item.id} job={signaling} close={() => setSignaling(undefined)} />}
+    {logs && <Logs caseId={item.id} job={logs} phone={logPhone} close={() => { setLogs(undefined); setLogPhone('') }} />}
+    {calls && <Calls caseId={item.id} job={calls} initialHealth={overview} close={() => {setOverview(false); setCalls(undefined)}}
+      logs={phone => {setLogPhone(phone); setLogs(calls); setOverview(false); setCalls(undefined)}} />}
+    {signaling && <SignalingView caseId={item.id} job={signaling} close={() => setSignaling(undefined)}
+      showCalls={() => { setCalls(signaling); setSignaling(undefined) }}
+      showLogs={() => { setLogs(signaling); setSignaling(undefined) }} />}
   </>
 }

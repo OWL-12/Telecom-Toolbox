@@ -5,6 +5,7 @@ pub const MAX_MESSAGE: usize = 1024 * 1024;
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum Mode {
+    Trace,
     Stream,
     Single,
     Sdp,
@@ -46,7 +47,22 @@ pub struct Sip {
 }
 
 #[derive(Debug, Serialize)]
+pub struct FieldRef {
+    pub session: bool,
+    pub index: usize,
+}
+
+#[derive(Debug, Serialize)]
+pub struct AudioReview {
+    pub direction: &'static str,
+    pub direction_field: Option<FieldRef>,
+    pub connection: Option<FieldRef>,
+    pub multiple_connections: bool,
+}
+
+#[derive(Debug, Serialize)]
 pub struct Media {
+    pub audio: Option<AudioReview>,
     pub declaration: Field,
     pub kind: String,
     pub port: Option<u16>,

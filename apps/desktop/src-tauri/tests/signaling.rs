@@ -16,6 +16,61 @@ fn decode(bytes: &[u8], mode: Mode) -> Signaling {
 }
 
 #[test]
+fn trace_skips_ordinary_logs_and_preserves_nested_evidence() {
+    let body = "v=0\r\no=test 1 1 IN IP4 media.invalid\r\ns=测试\r\nt=0 0\r\nm=audio 4000 RTP/AVP 0\r\na=sendrecv\r\n";
+    let message = format!(
+        "INVITE sip:demo@example.invalid SIP/2.0\r\ni: demo\r\nc: application/sdp\r\nl: {}\r\n\r\n{body}",
+        body.len()
+    );
+    let mut log = "2026-01-01 00:00:00.123456 100.00% [NOTICE] switch_cpp.cpp:42 synthetic log\n"
+        .repeat(16000);
+    log.push_str("recv 123 bytes\n   ------------\n");
+    for line in message.split_inclusive('\n') {
+        log.push_str("   ");
+        log.push_str(line);
+    }
+    log.push_str("   ------------\n2026-01-01 00:00:01 [INFO] unrelated\n   SIP/2.0 200 OK\n   l: 0\n   \n   ------------\n");
+    let mut reader = Cursor::new(log.as_bytes());
+    let extract = |reader: &mut Cursor<&[u8]>, offset| {
+        parser_freeswitch::trace::extract(reader, log.len() as u64, offset, || Ok(())).unwrap()
+    };
+    let first = extract(&mut reader, 0);
+    let mut result = decode(&first.bytes, Mode::Single);
+    first.restore(&mut result);
+    assert!(result.more);
+    let span = result.sdp.unwrap().media[0].fields[0].span;
+    assert_eq!(
+        &log[span.start as usize..span.end as usize],
+        "a=sendrecv\r\n"
+    );
+    let header = result.sip.unwrap().headers[0].span;
+    assert_eq!(
+        &log[header.start as usize..header.end as usize],
+        "i: demo\r\n"
+    );
+    let second = extract(&mut reader, result.span.end);
+    let mut response = decode(&second.bytes, Mode::Single);
+    second.restore(&mut response);
+    assert_eq!(response.sip.unwrap().status, Some(200));
+    assert!(!response.more);
+}
+
+#[test]
+fn ordinary_log_has_no_sip_and_cancellation_is_observed() {
+    let log = "2026-01-01 00:00:00.123456 100.00% [NOTICE] switch_cpp.cpp:42 synthetic message\n"
+        .repeat(1000);
+    let mut reader = Cursor::new(log.as_bytes());
+    let result = parser_freeswitch::trace::extract(&mut reader, log.len() as u64, 0, || Ok(()));
+    assert!(matches!(result, Err("no_sip")));
+    let result =
+        parser_freeswitch::trace::extract(&mut reader, log.len() as u64, 0, || Err("cancelled"));
+    assert!(matches!(result, Err("cancelled")));
+    let direct = decode(log.as_bytes(), Mode::Stream).sip.unwrap();
+    assert!(direct.start_line.is_empty());
+    assert_eq!(direct.issues, ["invalid_start"]);
+}
+
+#[test]
 fn leading_blank_lines_keep_absolute_spans() {
     let input = b"\r\nSIP/2.0 180 Ringing\r\nl: 0\r\n\r\n\r\n";
     let result = decode(input, Mode::Stream);

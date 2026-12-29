@@ -13,7 +13,7 @@ pub fn read_message(
     parse_sip: fn(&[u8], u64, bool) -> Sip,
     parse_sdp: fn(&[u8], u64) -> Sdp,
 ) -> Result<Signaling> {
-    if offset > size || (offset != 0 && mode != Mode::Stream) {
+    if mode == Mode::Trace || offset > size || (offset != 0 && mode != Mode::Stream) {
         return Err("offset");
     }
     let remaining = size - offset;

@@ -1,6 +1,35 @@
 use serde::Serialize;
 
 pub mod logs;
+
+#[derive(Debug, serde::Deserialize, Serialize)]
+pub struct Experience {
+    pub id: Option<i64>,
+    pub revision: i64,
+    pub topic: String,
+    pub symptom: String,
+    pub cause: String,
+    pub solution: String,
+    pub updated: i64,
+}
+
+impl Experience {
+    pub fn validate(&self) -> Result<()> {
+        for (field, max) in [
+            (&self.symptom, 240),
+            (&self.cause, 2000),
+            (&self.solution, 4000),
+        ] {
+            if field.trim().is_empty() || field.chars().count() > max || field.contains('\0') {
+                return Err("experience_invalid");
+            }
+        }
+        if self.topic.chars().count() > 160 || self.topic.contains('\0') {
+            return Err("experience_invalid");
+        }
+        Ok(())
+    }
+}
 pub mod signaling;
 
 #[derive(Debug, Serialize)]

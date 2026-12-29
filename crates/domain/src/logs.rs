@@ -6,13 +6,16 @@ pub struct LogQuery {
     pub level: String,
     pub uuid: String,
     pub keyword: String,
+    pub phone: String,
     pub merge: bool,
     pub gbk: bool,
     pub offset_minutes: Option<i16>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct LogEvent {
+    #[serde(skip)]
+    pub body_numbers: std::collections::BTreeSet<String>,
     pub line: u64,
     pub last_line: u64,
     pub start: String,

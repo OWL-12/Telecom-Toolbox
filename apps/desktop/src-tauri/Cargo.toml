@@ -1,6 +1,6 @@
 [package]
 name = "telecom-toolbox"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 publish = false
 
@@ -8,9 +8,10 @@ publish = false
 custom-protocol = ["tauri/custom-protocol"]
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
+correlation = { path = "../../../crates/correlation" }
 serde_json = "1"
 parser-sip = { path = "../../../crates/parser-sip" }
 parser-sdp = { path = "../../../crates/parser-sdp" }
@@ -19,7 +20,5 @@ storage-sqlite = { path = "../../../crates/storage-sqlite" }
 application = { path = "../../../crates/application" }
 domain = { path = "../../../crates/domain" }
 rfd = "0.15"
-tauri = "2"
-
-[dev-dependencies]
-tempfile = "3"
+tempfile = "3.27"
+tauri = { version = "2", features = [] }

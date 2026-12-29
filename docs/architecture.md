@@ -83,3 +83,7 @@ docs/
 
 [Tauri Windows 安装器文档](https://v2.tauri.app/distribute/windows-installer/) · [Vitest 版本迁移说明](https://vitest.dev/guide/migration/)
 
+### 当前单通话报告边界
+
+桌面端 preview_report 从当前会话的已完成查询生成 UTF-8 文本，限制 256 KiB。export_report 在选择路径前后核对会话内的通话 ID 和预览内容，前端不能指定写入路径。使用原生文件对话框选择新 .txt 文件，拒绝 UNC 路径。通过 tempfile 3.27 在目标目录写入临时文件，同步后用 persist_noclobber 提交，已存在的目标一律不覆盖。取消不创建报告，不自动上传。当前仅提供文本版。
+

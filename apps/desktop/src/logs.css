@@ -25,3 +25,6 @@
 .metadata b:is([data-level=ERR],[data-level=ALERT],[data-level=CRIT]) { color: #b03628; background: #ffefeb; }
 .metadata b[data-level=WARNING], .event small { color: #99510c; background: #fff4d9; }
 .payload { white-space: pre-wrap; margin-top: 4px; }
+.payload mark { background: #ffeb9c; color: #573500; border-radius: 3px; }
+.logs input[type=tel] { flex: 1.3; min-width: 165px; }
+.logs .options span { margin-right: auto; }

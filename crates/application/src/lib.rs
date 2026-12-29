@@ -89,6 +89,15 @@ pub fn enqueue(
     case_id: i64,
     path: &std::path::Path,
 ) -> Result<i64> {
+    enqueue_then(repo, case_id, path, |_| {})
+}
+
+pub fn enqueue_then(
+    repo: std::sync::Arc<impl ImportRepository + Send + Sync + 'static>,
+    case_id: i64,
+    path: &std::path::Path,
+    imported: impl FnOnce(i64) + Send + 'static,
+) -> Result<i64> {
     let name = path
         .file_name()
         .and_then(|s| s.to_str())
@@ -100,6 +109,8 @@ pub fn enqueue(
     let result = std::thread::Builder::new().spawn(move || {
         if let Err(code) = worker.copy(id, file, size) {
             let _ = worker.fail(id, code);
+        } else {
+            imported(id);
         }
     });
     if result.is_err() {

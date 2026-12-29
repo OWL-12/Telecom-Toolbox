@@ -1,3 +1,6 @@
+mod backup;
+pub mod call_cache;
+mod experiences;
 use application::{ImportRepository, checksum, io_code, open_stable, transfer};
 use domain::{Case, Job, PAGE_BYTES, PAGE_ROWS, Preview, Result};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -29,6 +32,7 @@ fn key_path(root: &Path, key: &str) -> Result<PathBuf> {
 }
 
 pub struct Store {
+    building: Mutex<()>,
     writer: Mutex<Connection>,
     verified: Mutex<Option<(String, File)>>,
     root: PathBuf,
@@ -98,6 +102,7 @@ impl Store {
             }
         }
         Ok(Self {
+            building: Mutex::new(()),
             writer: Mutex::new(conn),
             verified: Mutex::new(None),
             root: root.to_owned(),

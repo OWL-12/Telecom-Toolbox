@@ -9,6 +9,7 @@ use std::{
     sync::LazyLock,
 };
 use time::{Date, Month, UtcOffset};
+pub mod trace;
 
 const LINE_LIMIT: usize = 1024 * 1024;
 const DISPLAY_LIMIT: usize = 1024;
@@ -75,6 +76,17 @@ fn instant(stamp: &str, zone: Option<&str>, fallback: Option<i16>) -> Option<Opt
 fn parse_header(text: &str, fallback: Option<i16>, event: &mut LogEvent) -> usize {
     let head = &text[..text.floor_char_boundary(HEADER_LIMIT.min(text.len()))];
     let Some(fields) = HEADER.captures(head) else {
+        // Dialplan, EXECUTE and SDP lines can carry only a channel prefix.
+        if let Some(id) = head.get(..36)
+            && head.as_bytes().get(36).is_some_and(u8::is_ascii_whitespace)
+            && id.bytes().enumerate().all(|(i, b)| match i {
+                8 | 13 | 18 | 23 => b == b'-',
+                _ => b.is_ascii_hexdigit(),
+            })
+        {
+            event.uuid = Some(id.to_ascii_lowercase());
+            return 37;
+        }
         event.issues.push("unrecognized");
         return 0;
     };
@@ -124,11 +136,48 @@ fn line(
 pub fn page(
     source: impl Read,
     size: u64,
+    position: Position,
+    query: &LogQuery,
+    check: impl FnMut() -> Result<()>,
+) -> Result<LogPage> {
+    read_page(source, size, position, query, false, check)
+}
+
+pub fn index_page(
+    source: impl Read,
+    size: u64,
+    position: Position,
+    check: impl FnMut() -> Result<()>,
+) -> Result<LogPage> {
+    read_page(
+        source,
+        size,
+        position,
+        &LogQuery {
+            merge: true,
+            ..Default::default()
+        },
+        true,
+        check,
+    )
+}
+
+fn read_page(
+    source: impl Read,
+    size: u64,
     mut position: Position,
     query: &LogQuery,
+    index_numbers: bool,
     mut check: impl FnMut() -> Result<()>,
 ) -> Result<LogPage> {
+    let phone = query.phone.trim();
+    let digits = phone.strip_prefix('+').unwrap_or(phone);
     if query.keyword.len() > 512
+        || query.phone.len() > 33
+        || (!phone.is_empty()
+            && (digits.is_empty()
+                || digits.len() > 32
+                || !digits.bytes().all(|b| b.is_ascii_digit())))
         || query.uuid.len() > 36
         || query.level.len() > 10
         || query
@@ -147,6 +196,7 @@ pub fn page(
     let uuid = query.uuid.trim().to_ascii_lowercase();
     while position.offset < size && events.len() < PAGE_ROWS as usize {
         let mut event = LogEvent {
+            body_numbers: Default::default(),
             line: position.lines + 1,
             last_line: position.lines + 1,
             start: position.offset.to_string(),
@@ -161,6 +211,7 @@ pub fn page(
             issues: Vec::new(),
         };
         let mut matched = query.keyword.is_empty();
+        let mut phone_matched = digits.is_empty();
         loop {
             let length = line(&mut reader, &mut bytes, &mut check)?;
             if length == 0 || length > size - position.offset {
@@ -187,7 +238,25 @@ pub fn page(
                 0
             };
             let body = &text[skip..];
+            if index_numbers && event.uuid.is_some() {
+                for digits in body
+                    .split(|c: char| !c.is_ascii_digit())
+                    .filter(|s| (3..=32).contains(&s.len()))
+                {
+                    if !event.body_numbers.contains(digits) {
+                        if event.body_numbers.len() >= 4096 {
+                            return Err("number_limit");
+                        }
+                        event.body_numbers.insert(digits.to_owned());
+                    }
+                }
+            }
             matched |= body.contains(&query.keyword);
+            if !phone_matched {
+                phone_matched = body
+                    .split(|c: char| !c.is_ascii_digit())
+                    .any(|part| part == digits);
+            }
             let take =
                 body.floor_char_boundary((DISPLAY_LIMIT - event.message.len()).min(body.len()));
             event.message.push_str(&body[..take]);
@@ -206,11 +275,15 @@ pub fn page(
         }
         event.last_line = position.lines;
         event.end = position.offset.to_string();
-        position.recognized += u64::from(event.level.is_some());
+        position.recognized += u64::from(event.level.is_some() || event.uuid.is_some());
         let detail_budget = 1_000u64.saturating_sub(position.issues);
         position.issues += event.issues.len() as u64;
-        event.issues.truncate(detail_budget as usize);
+        // The internal index needs invalid_time even after the UI detail budget runs out.
+        if !index_numbers {
+            event.issues.truncate(detail_budget as usize);
+        }
         if matched
+            && phone_matched
             && (query.level.is_empty()
                 || query.level == event.level.as_deref().unwrap_or("UNKNOWN"))
             && (uuid.is_empty() || event.uuid.as_ref().is_some_and(|id| id.contains(&uuid)))

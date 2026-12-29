@@ -15,6 +15,50 @@ fn parse(input: &[u8], query: LogQuery) -> LogPage {
 }
 
 #[test]
+fn phone_matches_whole_digit_runs_across_pages_and_continuations() {
+    let mut log = "2026-01-01 00:00:00 [INFO] sample.c:7001 user=170012\n".repeat(120);
+    log.push_str("2026-01-01 00:00:01 [NOTICE] sample.c:1 New Channel\n  sip:+7001@example.invalid\nuser='7001'\n");
+    let query = LogQuery {
+        phone: "+7001".into(),
+        merge: true,
+        ..Default::default()
+    };
+    let result = parse(log.as_bytes(), query.clone());
+    assert_eq!(result.events.len(), 2);
+    assert_eq!(result.events[0].line, 121);
+    assert_eq!(result.events[0].last_line, 122);
+    assert!(result.events[1].uuid.is_none());
+    let filtered = parse(
+        log.as_bytes(),
+        LogQuery {
+            keyword: "New Channel".into(),
+            ..query
+        },
+    );
+    assert_eq!(filtered.events.len(), 1);
+}
+
+#[test]
+fn malformed_phone_does_not_broaden_search() {
+    for phone in ["+", "7a", "7 001"] {
+        let query = LogQuery {
+            phone: phone.into(),
+            ..Default::default()
+        };
+        assert!(matches!(
+            page(
+                SAMPLE,
+                SAMPLE.len() as u64,
+                Position::default(),
+                &query,
+                || Ok(())
+            ),
+            Err("invalid_filter")
+        ));
+    }
+}
+
+#[test]
 fn existing_fixture_and_timezone_handling() {
     let result = parse(SAMPLE, LogQuery::default());
     assert_eq!(result.recognized, 6);

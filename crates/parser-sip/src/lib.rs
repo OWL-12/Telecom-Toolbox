@@ -103,6 +103,10 @@ fn headers(sip: &mut Sip, input: &[u8], base: u64) -> Option<usize> {
         if start == 0 {
             sip.start_line = text.into_owned();
             start_line(sip);
+            if sip.issues.contains(&"invalid_start") {
+                sip.start_line.clear();
+                return None;
+            }
             continue;
         }
         if text.starts_with([' ', '\t']) {

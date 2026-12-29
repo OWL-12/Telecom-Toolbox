@@ -1,0 +1,124 @@
+.calls form > small {flex-basis:100%; font-size:12px}
+.calls form > input[aria-label] {min-width:235px}
+.calls form label {font-size:13px}
+.calls form label input[type=time] {min-width:105px; width:110px}
+.calls form label input[type=date] {width:155px}
+.stage-track {display:flex; align-items:stretch; overflow-x:auto; padding:5px 0 8px; gap:3px}
+.stage-track button {flex:1; font-size:12px; padding:5px 8px; border:0; border-bottom:3px solid #659bda; border-radius:4px; color:#194e90; background:#fff}
+.stage-track button:hover {background:#dfedff}
+.stage-track button:is([data-stage="应答"],[data-stage="桥接成功"]) {border-color:#139364; color:#08603e}
+.stage-track button:is([data-stage="408"],[data-stage="桥接失败"]) {border-color:#c34030; color:#a3342c}
+.stage-track button[data-stage="振铃"] {border-color:#dd9d29}
+.stage-track small {font-size:11px; margin-top:2px; font-variant-numeric:tabular-nums}
+.flow-chart .flow-node[data-failure=true] {background:#ffebe7; color:#9f3128; border-color:#dc887b}
+.finding {padding:16px 14px; border-bottom:1px solid #dce5ef; overflow-wrap:anywhere}
+.finding h3 {font-size:15px; margin:0 auto 0 0; color:#8a460d}
+.finding strong {background:#edf4ff; color:#1458af; padding:4px 8px; border-radius:5px; font-size:13px}
+.finding button {font-size:13px; color:#1458af}
+.finding dl {display:grid; grid-template-columns:72px 1fr; gap:6px 12px; line-height:1.6; font-size:14px}
+.finding dt {color:#52677d}
+.finding dd {margin:0}
+.finding small {font-size:12px}
+.calls .event[aria-current=true] {background:#eaf3ff; box-shadow:inset 3px 0 #165dcb}
+.calls .event .metadata button {margin-left:auto; background:transparent; font:13px "Segoe UI",sans-serif}
+.calls .event .metadata button:hover {text-decoration:underline}
+.calls h2 {flex: 1}
+.calls .call-row {
+  display: grid; grid-template-columns: 1.6fr 1fr auto; align-items: center;
+  text-align: left; white-space: normal; overflow-wrap: anywhere;
+  width: 100%; padding: 16px 12px; border: none; border-bottom: 1px solid #e1e8f2; gap: 14px;
+}
+.call-row small, .leg-summary small {display: block; margin-top: 5px}
+.call-row b, .call-entry strong {color: #145fc7}
+.calls .file-actions [aria-pressed=true] {color: white; background: #165dcb; border-color: #165dcb}
+.call-entry {border-left: 2px solid #cfe0f6; padding-left: 16px; position: relative}
+.call-entry::before {content: ''; position: absolute; left: -5px; top: 6px; background: #165dcb; border: 2px solid white; width: 6px; height: 6px; border-radius: 50%}
+
+.calls [data-lane="0"] { --ink: #1458af; --wash: #edf5ff; --track: #9ebee8; }
+.calls [data-lane="1"] { --ink: #086b63; --wash: #e7f7f3; --track: #88c8be; }
+.signal-context {display:flex; align-items:center; justify-content:space-between; gap:12px; background:#eef5fe; padding:10px 14px; border-left:3px solid #1865b6; border-radius:6px}
+.signal-context div {min-width:0}
+.signal-context small,.signal-context code {display:block; margin:2px 0 0; overflow-wrap:anywhere; font-size:12px}
+.sip-link {display:flex; align-items:center; gap:8px; margin:4px 0}
+.sip-link code {flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sip-link button {font-size:12px; color:#145fc7; padding:4px 7px}
+.leg-summary {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:10px}
+.leg-summary > div {background:var(--wash); border-left:3px solid var(--ink); padding:10px 12px; border-radius:5px}
+.leg-name,.leg-links {display:flex; gap:8px; align-items:center}
+.leg-name strong,.leg-name small {flex:none; margin:0; color:var(--ink)}
+.leg-name span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font:13px Consolas,monospace}
+.leg-links {margin:8px 0 5px; flex-wrap:wrap; gap:4px}
+.leg-links button {font-size:12px; padding:4px 6px; max-width:100%; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
+.leg-links button:last-child:enabled {background:#fff1d9; color:#894300; border-color:#f3cf95}
+.leg-links button:disabled {opacity:1; background:transparent; color:#526781; border-color:transparent}
+.leg-summary details {font-size:12px; color:#516782; overflow-wrap:anywhere}
+.leg-summary summary {cursor:pointer; width:fit-content}
+.leg-summary code,.flow-info code {margin:4px 0; font-size:12px}
+.flow-layout {display:grid; grid-template-columns:minmax(0,1fr) clamp(235px,28%,350px); flex:1; min-height:200px; border:1px solid #dae3ef; border-radius:9px; overflow:hidden}
+.flow-chart,.flow-info {overflow:auto; scrollbar-gutter:stable}
+.flow-chart {--columns:2}
+.flow-chart[data-count="1"] {--columns:1}
+.flow-head,.flow-step {display:grid; grid-template-columns:126px repeat(var(--columns),minmax(140px,1fr)); align-items:center; text-align:center; min-width:calc(126px + 140px * var(--columns))}
+.flow-head {position:sticky; top:0; z-index:2; background:#f4f7fc; padding:10px 0; border-bottom:1px solid #dae3ef; color:#526781; font-size:13px}
+.flow-head strong {color:var(--ink)}
+.flow-step {position:relative; min-height:62px; grid-template-rows:1fr; scroll-margin-top:44px}
+.flow-step[data-current=true] {background:#f1f6fd}
+.flow-time {font:12px/1.5 Consolas,monospace; color:#4a607b; display:grid; justify-items:center; grid-area:1/1}
+.flow-time button {font:12px "Segoe UI",sans-serif; padding:1px 6px; color:#145fc7; background:transparent; border:0}
+.flow-time button:hover {text-decoration:underline}
+.rail {height:100%; width:2px; justify-self:center; background:var(--track); grid-area:1/2}
+.rail[data-lane="1"],.flow-node[data-lane="1"] {grid-area:1/3}
+.flow-node {grid-area:1/2; justify-self:center; z-index:1; padding:6px 10px; color:var(--ink); background:var(--wash); border:1px solid var(--track); font-size:13px; scroll-margin-top:48px}
+.flow-node[data-lane="-1"] {grid-column:2/-1; color:#46556a; background:#f7f9fc; border-color:#c5cfde}
+.flow-node:is([data-kind="挂断"],[data-kind="桥接失败"]) {color:#a3342c; background:#fff0ef; border-color:#edb9b4}
+.flow-node:is([data-kind="应答"],[data-kind="桥接成功"]) {color:#08603e; background:#ddf6e9; border-color:#7bc9a6}
+.flow-node[data-warning=true] {color:#90460a; background:#fff1d7; border-color:#e8b866; white-space:normal}
+.flow-node[aria-pressed=true] {outline:2px solid currentColor; outline-offset:2px; font-weight:600}
+.peer-edge {grid-area:1/2/2/4; justify-self:center; width:50%; height:2px; background:#516c95; position:relative}
+.peer-edge span {display:inline-block; margin-top:5px; font:11px Consolas,monospace; color:#435c81; background:white; padding:1px 4px}
+.flow-info {padding:16px; background:#f8fafd; border-left:1px solid #dae3ef; overflow-wrap:anywhere}
+.flow-info h3 {margin:8px 0; font-size:16px}
+.flow-info h3 b,.flow-info time {font:12px Consolas,monospace; color:#546989}
+.flow-info .payload {border-block:1px solid #dce4ed; margin:14px 0; padding:12px 0}
+.flow-info button {font-size:13px; color:#145fc7}
+@media (max-width:780px) {
+  .flow-layout {grid-template-columns:1fr; grid-template-rows:minmax(215px,1fr) 145px; min-height:360px}
+  .flow-info {border-left:0; border-top:1px solid #dae3ef; padding:10px}
+}
+.file-more summary {cursor:pointer; color:#506782; padding:8px}
+.file-more[open] {display:flex; align-items:center; flex-wrap:wrap}
+.file-more[open] > .file-actions {padding:6px; background:#f3f7fc; border-radius:8px}
+.calls .leg-summary {max-height:28vh; overflow:auto}
+.leg-summary summary {padding:4px 0; color:#1458af}
+.timeline-tools button,.timeline-tools label {font-size:13px; padding:6px 9px}
+.timeline-tools label {display:flex; align-items:center; gap:5px; cursor:pointer}
+.timeline-tools small {margin-right:auto}
+.timeline-body {display:flex; flex:1; min-height:235px; gap:10px}
+.timeline-body > * {min-width:0}
+.timeline-body[data-diagnosis=true] .flow-layout {display:block; flex:1}
+.timeline-body[data-diagnosis=true] .flow-chart {height:100%}
+.timeline-body[data-diagnosis=true] .flow-info {display:none}
+.timeline-body .findings {flex:0 0 45%; border:1px solid #dce5ef; border-radius:8px}
+.flow-node {white-space:normal; overflow-wrap:anywhere; max-width:95%}
+.diagnosis-marker {font-size:11px; color:#90460a}
+.execution-note {padding:9px 12px; font-size:13px; color:#526882}
+.execution-row {min-height:42px}
+.execution-row button {font-size:12px; border-style:dashed}
+@media(max-width:880px){
+  .timeline-body[data-diagnosis=true] {flex-direction:column; min-height:420px}
+  .timeline-body[data-diagnosis=true] .flow-layout {min-height:160px}
+}
+.calls .focus-link, .focus-detail {color:#714208; background:#fff7e7; border:1px solid #ead4a8; border-radius:7px; font-size:14px; text-align:left; padding:8px 12px}
+.calls .focus-link {display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center}
+.calls .focus-link:hover {background:#ffedc8}
+.focus-link span:last-child {margin-left:auto; color:#1458af}
+.focus-detail {display:grid; gap:6px; line-height:1.5; margin-bottom:12px}
+.focus-detail button {white-space:normal; overflow-wrap:anywhere}
+.logs.call-report {width:min(920px,94vw); height:90vh}
+.call-report pre {flex:1; min-height:0; overflow:auto; padding:18px 22px; margin:0; background:#f6f9fd; border:1px solid #d7e3ef; border-radius:8px; font:14px/1.75 Consolas,"Microsoft YaHei",monospace; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text}
+.report-options {display:flex; gap:6px 16px; align-items:center; flex-wrap:wrap; font-size:14px}
+.report-options small {color:#536d8a}
+.report-options:has(:checked) small {color:#984908}
+
+
+
